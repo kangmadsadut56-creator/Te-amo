@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maaf ya…</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0a0e;
+      --surface: #16111a;
+      --surface2: #1e1725;
+      --accent: #c97fa5;
+      --accent2: #e8b4cb;
+      --accent3: #f5d9e8;
+      --text: #f0e8f0;
+      --text-muted: #9a8a9e;
+      --glow: rgba(201, 127, 165, 0.15);
+      --glow2: rgba(232, 180, 203, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(180, 90, 130, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 80% 80%, rgba(120, 60, 100, 0.1) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201, 127, 165, 0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      animation: floatUp var(--dur) ease-in infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(0) scale(0); }
+      10% { opacity: 0.6; transform: translateY(-20px) scale(1); }
+      90% { opacity: 0.2; }
+      100% { opacity: 0; transform: translateY(-120px) scale(0.3); }
+    }
+
+    /* Envelope wrapper */
+    .envelope-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      animation: fadeInUp 1s ease both;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Envelope closed state */
+    .envelope {
+      background: var(--surface);
+      border-radius: 4px;
+      border: 1px solid rgba(201, 127, 165, 0.2);
+      box-shadow:
+        0 0 60px rgba(201, 127, 165, 0.1),
+        0 40px 80px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Envelope top flap */
+    .envelope-flap {
+      width: 100%;
+      height: 80px;
+      background: var(--surface2);
+      border-bottom: 1px solid rgba(201, 127, 165, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-flap::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 340px solid transparent;
+      border-right: 340px solid transparent;
+      border-top: 50px solid var(--surface);
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    }
+
+    .seal {
+      position: relative;
+      z-index: 2;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--accent), #a85585);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(201, 127, 165, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(201, 127, 165, 0.4), 0 4px 12px rgba(0,0,0,0.4); }
+      50% { box-shadow: 0 0 35px rgba(201, 127, 165, 0.7), 0 4px 12px rgba(0,0,0,0.4); }
+    }
+
+    .seal:hover {
+      transform: scale(1.1);
+    }
+
+    /* Closed envelope teaser */
+    .envelope-closed {
+      padding: 3rem 3rem 3rem;
+      text-align: center;
+      display: block;
+    }
+
+    .envelope-closed.hidden { display: none; }
+
+    .to-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .to-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--accent3);
+      letter-spacing: 0.05em;
+      margin-bottom: 2rem;
+    }
+
+    .open-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Letter content */
+    .letter-content {
+      display: none;
+      padding: 0;
+      animation: letterReveal 0.8s ease both;
+    }
+
+    .letter-content.visible {
+      display: block;
+    }
+
+    @keyframes letterReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Letter paper */
+    .letter-paper {
+      margin: 0 2rem 2rem;
+      padding: 2.5rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201, 127, 165, 0.12);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+      opacity: 0.5;
+    }
+
+    /* Letter lines decoration */
+    .letter-lines {
+      position: absolute;
+      inset: 2.5rem;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.04;
+    }
+
+    .letter-lines::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        rgba(201, 127, 165, 1) 27px,
+        rgba(201, 127, 165, 1) 28px
+      );
+    }
+
+    .letter-date {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-bottom: 1.8rem;
+    }
+
+    .letter-greeting {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--accent2);
+      margin-bottom: 1.5rem;
+    }
+
+    .letter-body {
+      font-size: 0.95rem;
+      line-height: 2;
+      color: rgba(240, 232, 240, 0.85);
+      font-weight: 300;
+    }
+
+    .letter-body p {
+      margin-bottom: 1.4rem;
+    }
+
+    .letter-body p:last-child { margin-bottom: 0; }
+
+    .letter-body .highlight {
+      color: var(--accent3);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05em;
+    }
+
+    .letter-closing {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(201, 127, 165, 0.1);
+    }
+
+    .letter-closing-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .letter-signature {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    /* Heart decoration */
+    .heart-row {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 1.1rem;
+      letter-spacing: 0.5rem;
+      opacity: 0.4;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      padding: 0 2rem 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.9rem 1.5rem;
+      border: none;
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover::after { opacity: 1; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #a85585);
+      color: white;
+      box-shadow: 0 4px 20px rgba(201, 127, 165, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 30px rgba(201, 127, 165, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent2);
+      border: 1px solid rgba(201, 127, 165, 0.3);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent3);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    /* Response modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-overlay.visible { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid rgba(201, 127, 165, 0.2);
+      border-radius: 4px;
+      padding: 2.5rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      animation: modalIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      box-shadow: 0 0 60px rgba(201, 127, 165, 0.15), 0 40px 80px rgba(0,0,0,0.6);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.8) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-emoji { font-size: 3rem; margin-bottom: 1rem; }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--accent3);
+      margin-bottom: 0.8rem;
+    }
+
+    .modal-text {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .modal-btn {
+      background: linear-gradient(135deg, var(--accent), #a85585);
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      box-shadow: 0 4px 20px rgba(201, 127, 165, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Open button at start */
+    .open-btn {
+      display: block;
+      margin: 0 auto;
+      background: transparent;
+      border: 1px solid rgba(201, 127, 165, 0.3);
+      color: var(--accent2);
+      padding: 0.8rem 2.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 0.5rem;
+    }
+
+    .open-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent3);
+      box-shadow: 0 0 20px rgba(201, 127, 165, 0.2);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0 2rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.3;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .divider span {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    @media (max-width: 480px) {
+      .envelope-closed { padding: 2rem 1.5rem; }
+      .letter-paper { margin: 0 1rem 1.5rem; padding: 1.8rem; }
+      .btn-row { padding: 0 1rem 1.5rem; flex-direction: column; }
+      .to-name { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Main envelope -->
+<div class="envelope-wrapper">
+  <div class="envelope">
+
+    <!-- Flap -->
+    <div class="envelope-flap">
+      <div class="seal" onclick="openLetter()" title="Buka surat">💌</div>
+    </div>
+
+    <!-- Closed state -->
+    <div class="envelope-closed" id="closedState">
+      <div class="to-label">Untuk</div>
+      <div class="to-name">Kamu yang Spesial ✨</div>
+      <div class="open-hint">✦ klik amplop untuk membuka ✦</div>
+      <button class="open-btn" onclick="openLetter()">Buka Surat</button>
+    </div>
+
+    <!-- Letter content -->
+    <div class="letter-content" id="letterContent">
+
+      <div class="heart-row">♡ &nbsp; ♡ &nbsp; ♡</div>
+
+      <div class="letter-paper">
+        <div class="letter-lines"></div>
+
+        <div class="letter-date">20 Maret 2026</div>
+
+        <div class="letter-greeting">Buat kamu…</div>
+
+        <div class="letter-body">
+          <p>Aku mau jujur dan minta maaf dari hati ya aley.</p>
+
+          <p>Aku sadar akhir-akhir ini aku sering <span class="highlight">ngilang tiba-tiba</span>, ninggalin kamu tanpa kabar, bahkan pas kamu lagi butuh ditemenin. Aku ngerti banget itu bikin kamu ngerasa nggak dihargai, nggak diprioritasin, dan mungkin bikin kamu capek nungguin aku yang nggak pasti. Itu salah aku, bukan karena aku nggak peduli—justru karena aku kurang bisa ngatur semuanya dengan baik.</p>
+
+          <p>Aku nggak mau nyari alasan. Iya, aku sering sibuk dan kadang disuruh-suruh, tapi itu bukan pembenaran buat ninggalin kamu tanpa kejelasan. <span class="highlight">Aku harusnya tetap bisa kasih kabar</span>, sesederhana apapun, biar kamu nggak ngerasa sendirian.</p>
+
+          <p>Soal kepastian… aku ngerti kenapa kamu minta itu. Dan aku mau kamu tau, <span class="highlight">aku serius sama kamu</span>. Aku nggak lagi main-main atau setengah-setengah. Kalau aku bilang aku mau benerin semuanya, itu bukan cuma kata-kata—aku beneran mau buktiin lewat sikap aku ke depan.</p>
+
+          <p>Aku bakal mulai berubah dari hal kecil: ngabarin kamu, nggak ngilang tiba-tiba, dan lebih ngehargain waktu kamu. Aku nggak janji bakal langsung sempurna, tapi <span class="highlight">aku janji bakal usaha konsisten</span>, karena kamu sepenting itu buat aku.</p>
+
+          <p>Kalau kamu masih mau kasih aku kesempatan, aku bakal jagain kepercayaan itu. Tapi kalau kamu masih butuh waktu, aku juga ngerti. Aku cuma berharap kamu bisa lihat kalau aku bener-bener mau berubah, bukan cuma sekarang, tapi ke depannya juga.</p>
+
+          <p><em>Maaf ya… aku nggak mau kehilangan kamu cuma karena kesalahan aku sendiri.</em> 🌸</p>
+        </div>
+
+        <div class="letter-closing">
+          <div class="letter-closing-text">Dengan sepenuh hati,</div>
+          <div class="letter-signature">Bass ♡</div>
+        </div>
+      </div>
+
+      <div class="divider"><span>✦</span></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="showResponse('iya')">
+          💖 Aku Masih di Sini
+        </button>
+        <button class="btn btn-secondary" onclick="showResponse('butuh-waktu')">
+          🕊 Aku Perlu Waktu
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Response modals -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modalContent">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<script>
+  // Generate particles
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${60 + Math.random() * 40}%;
+      --dur: ${4 + Math.random() * 6}s;
+      --delay: ${Math.random() * 8}s;
+      opacity: 0;
+    `;
+    pc.appendChild(p);
+  }
+
+  function openLetter() {
+    document.getElementById('closedState').classList.add('hidden');
+    document.getElementById('letterContent').classList.add('visible');
+
+    // Burst particles
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${40 + Math.random() * 20}%;
+        top: 40%;
+        --dur: 2s;
+        --delay: ${i * 0.1}s;
+        width: ${2 + Math.random() * 4}px;
+        height: ${2 + Math.random() * 4}px;
+      `;
+      pc.appendChild(p);
+      setTimeout(() => p.remove(), 2500);
+    }
+  }
+
+  const responses = {
+    'iya': {
+      emoji: '💖',
+      title: 'Makasih udah kasih tau…',
+      text: 'Aku lega banget kamu terbuka. Kita mulai lagi pelan-pelan ya, yang penting bareng. 🌸'
+    },
+    'butuh-waktu': {
+      emoji: '🕊',
+      title: 'Oke, aku ngerti.',
+      text: 'Aku nggak akan kemana-mana. Ambil waktumu, aku di sini kalau kamu udah siap. 🌿'
+    },
+
+  };
+
+  function showResponse(type) {
+    const r = responses[type];
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-emoji">${r.emoji}</div>
+      <div class="modal-title">${r.title}</div>
+      <div class="modal-text">${r.text}</div>
+      <button class="modal-btn" onclick="closeModal()">Tutup</button>
+    `;
+    document.getElementById('modal').classList.add('visible');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('visible');
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>
